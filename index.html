@@ -326,6 +326,66 @@
     Mensaje
   </div>
 
+  <!-- ===== SINCRONIZACIÓN EN TIEMPO REAL (Firebase) ===== -->
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
+  <script>
+    // PEGA AQUÍ los datos de tu proyecto de Firebase
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBIfG8cKI1O484EwhkFe6VmHePTWcj6CgQ",
+      authDomain: "clan-astraeon.firebaseapp.com",
+      databaseURL: "https://clan-astraeon-default-rtdb.firebaseio.com",
+      projectId: "clan-astraeon",
+      appId: "1:804285855385:web:10eee70e9604d61ae6ea08"
+    };
+
+    let db = null;            // null = sin configurar: la página funciona como antes
+    let renderPendiente = false;
+
+    const escribiendo = () => !!document.activeElement?.matches('input[data-action="input"]');
+
+    function errorSync(e) {
+      console.warn("Error de sincronización:", e);
+      showToast("No se pudo sincronizar con el clan");
+    }
+
+    function marcarHora() {
+      db.child("lastUpdated").set(firebase.database.ServerValue.TIMESTAMP).catch(errorSync);
+    }
+
+    function iniciarSync() {
+      if (!FIREBASE_CONFIG.databaseURL.startsWith("https://")) return;
+      try {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        db = firebase.database().ref("astraeon");
+      } catch (e) {
+        errorSync(e);
+        return;
+      }
+      db.on("value", snap => {
+        const data = snap.val() || {};
+        state.progress = Object.assign({}, data.progress);
+        state.lastUpdated = data.lastUpdated
+          ? new Date(data.lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : null;
+        // Si alguien está escribiendo, no le borramos lo que escribe
+        if (escribiendo()) {
+          renderPendiente = true;
+          renderKPIs();
+        } else {
+          renderAll();
+        }
+      }, errorSync);
+
+      document.addEventListener("focusout", () => setTimeout(() => {
+        if (renderPendiente && !escribiendo()) {
+          renderPendiente = false;
+          renderAll();
+        }
+      }, 200));
+    }
+  </script>
+
   <script>
     // ==============================
     // 1. DATOS Y CONSTANTES
@@ -790,12 +850,25 @@
 
     function updateMaterialAmount(id, newValue) {
       const num = Math.max(0, Math.floor(Number(newValue) || 0));
+      if (db) {
+        db.child("progress/" + id).set(num).catch(errorSync);
+        marcarHora();
+        return;
+      }
       state.progress[id] = num;
       saveState();
       renderAll();
     }
 
     function adjustMaterialAmount(id, delta) {
+      if (db) {
+        // Transacción: si dos personas suman a la vez, se cuentan las dos
+        db.child("progress/" + id)
+          .transaction(actual => Math.max(0, (actual || 0) + delta))
+          .catch(errorSync);
+        marcarHora();
+        return;
+      }
       const current = state.progress[id] || 0;
       const next = Math.max(0, current + delta);
       state.progress[id] = next;
@@ -1141,6 +1214,19 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (parsed && typeof parsed.progress === "object") {
+            if (db) {
+              if (!confirm("Esto reemplazará el inventario de TODO el clan. ¿Continuar?")) return;
+              const limpio = {};
+              INITIAL_MATERIALS.forEach(m => {
+                const n = Math.floor(Number(parsed.progress?.[m.id]) || 0);
+                if (n > 0) limpio[m.id] = n;
+              });
+              db.child("progress").set(limpio)
+                .then(() => showToast("Progreso importado correctamente"))
+                .catch(errorSync);
+              marcarHora();
+              return;
+            }
             state.progress = parsed.progress;
             saveState();
             renderAll();
@@ -1161,6 +1247,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       loadState();
       renderAll();
+      iniciarSync();
 
       document.querySelectorAll(".nav-tab").forEach(btn => {
         btn.addEventListener("click", () => {
