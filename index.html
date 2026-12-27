@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Base Clan Astraeon — Inventario Minecraft</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter + Silkscreen (Pixel-art headings) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            pixel: ['Silkscreen', 'monospace'],
+          },
+          colors: {
+            astraeon: {
+              bg: '#FDF5F8',
+              surface: '#FFFFFF',
+              petal: '#FCEBF1',
+              quartz: '#F4D3E0',
+              border: '#E8B8CB',
+              mauve: '#9E7487',
+              text: '#3A1F2B',
+              berry: '#C0266D',
+              berryDark: '#9D174D',
+              magenta: '#DB2777',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FDF5F8;
+      background-image:
+        linear-gradient(to right, rgba(232, 184, 203, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(232, 184, 203, 0.22) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #3A1F2B;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Bordes y sombras sutiles estilo voxel / bloque de Minecraft */
+    .voxel-card {
+      border: 2px solid #E8B8CB;
+      box-shadow: 0 4px 0 #F4D3E0;
+    }
+
+    .voxel-btn {
+      border: 2px solid #E8B8CB;
+      box-shadow: 0 2px 0 #E8B8CB;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .voxel-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #E8B8CB;
+    }
+
+    .voxel-btn-primary {
+      border: 2px solid #831843;
+      box-shadow: 0 2px 0 #831843;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .voxel-btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #831843;
+    }
+
+    /* Slot de inventario estilo Minecraft */
+    .mc-slot {
+      width: 44px;
+      height: 44px;
+      background: #FDF5F8;
+      border: 2px solid #E8B8CB;
+      box-shadow: inset 2px 2px 0 rgba(158, 116, 135, 0.15), inset -2px -2px 0 rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FDF5F8;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E8B8CB;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C0266D;
+    }
+
+    /* Ocultar flechas nativas en inputs numéricos */
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+
+    .progress-bar-fill {
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .pixel-art {
+      image-rendering: pixelated;
+      shape-rendering: crispEdges;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra de Navegación Superior -->
+  <header class="bg-white/95 backdrop-blur-sm border-b-2 border-astraeon-border sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Emblema SVG pixel-art del Clan -->
+        <div class="w-10 h-10 bg-astraeon-petal border-2 border-astraeon-berry flex items-center justify-center shadow-[0_2px_0_#9D174D]">
+          <svg class="w-6 h-6 pixel-art" viewBox="0 0 8 8" fill="none">
+            <rect x="0" y="0" width="8" height="8" fill="#FCEBF1"/>
+            <rect x="1" y="2" width="6" height="5" fill="#DB2777"/>
+            <rect x="2" y="1" width="4" height="2" fill="#F472B6"/>
+            <rect x="2" y="3" width="2" height="2" fill="#FFFFFF"/>
+            <rect x="4" y="5" width="2" height="1" fill="#FBCFE8"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-pixel text-base sm:text-lg font-bold tracking-tight text-astraeon-text leading-none">
+            Base Clan Astraeon
+          </h1>
+          <p class="text-[11px] font-medium text-astraeon-mauve mt-1">
+            Sistema de Inventario y Acopio · 78 Materiales
+          </p>
+        </div>
+      </div>
+
+      <!-- Pestañas de Sección -->
+      <nav class="flex flex-wrap items-center gap-1.5" aria-label="Secciones principales">
+        <button type="button" data-section="resumen" class="nav-tab px-3.5 py-2 text-xs font-semibold rounded-md voxel-btn-primary bg-astraeon-berry text-white">
+          Resumen
+        </button>
+        <button type="button" data-section="inventario" class="nav-tab px-3.5 py-2 text-xs font-semibold rounded-md voxel-btn bg-white text-astraeon-text hover:bg-astraeon-petal">
+          Inventario
+        </button>
+        <button type="button" data-section="categorias" class="nav-tab px-3.5 py-2 text-xs font-semibold rounded-md voxel-btn bg-white text-astraeon-text hover:bg-astraeon-petal">
+          Por Categoría
+        </button>
+      </nav>
+
+      <!-- Acciones de Compartir -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnExportCSV" type="button" class="voxel-btn px-2.5 py-1.5 text-xs font-medium rounded-md bg-white text-astraeon-text hover:bg-astraeon-petal">
+          CSV
+        </button>
+        <button id="btnExportJSON" type="button" class="voxel-btn px-2.5 py-1.5 text-xs font-medium rounded-md bg-white text-astraeon-text hover:bg-astraeon-petal">
+          Exportar JSON
+        </button>
+        <label class="voxel-btn px-2.5 py-1.5 text-xs font-medium rounded-md bg-astraeon-petal text-astraeon-berry hover:bg-astraeon-quartz/60 cursor-pointer">
+          Importar JSON
+          <input id="inputImportJSON" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner Compacto -->
+  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+    <div class="voxel-card bg-gradient-to-r from-white via-astraeon-petal/80 to-white rounded-xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+      <div class="space-y-1.5 max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-sm bg-astraeon-petal border border-astraeon-border text-[11px] font-semibold uppercase tracking-wider text-astraeon-berry">
+          Proyecto Oficial del Clan
+        </div>
+        <h2 class="font-pixel text-xl sm:text-2xl font-bold text-astraeon-text">
+          Base Clan Astraeon
+        </h2>
+        <p class="text-xs sm:text-sm text-astraeon-mauve">
+          Registra cada bloque farmado por el equipo. El sistema convierte automáticamente cada 64 unidades en stacks y guarda el progreso localmente en tu navegador.
+        </p>
+      </div>
+
+      <!-- Barra de progreso rápida en el Hero -->
+      <div class="w-full lg:w-80 bg-white border-2 border-astraeon-border rounded-lg p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold uppercase tracking-wider text-astraeon-mauve">Avance General</span>
+          <span id="heroPercent" class="font-pixel font-bold text-astraeon-berry">0.0%</span>
+        </div>
+        <div class="w-full h-3.5 bg-astraeon-petal border border-astraeon-border rounded-sm overflow-hidden">
+          <div id="heroProgressBar" class="progress-bar-fill h-full bg-gradient-to-r from-pink-400 to-astraeon-berry" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-astraeon-mauve">
+          <span id="heroAddedLabel">0 / 4,695 bloques</span>
+          <span id="lastUpdated">Sin cambios</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contenido Principal -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- SECCIÓN 1: RESUMEN (KPIs + Avance por categoría) -->
+    <section id="section-resumen" class="space-y-6">
+      <!-- KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="voxel-card bg-white rounded-xl p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-astraeon-mauve">Meta Total</p>
+          <div class="mt-2 flex items-baseline justify-between gap-2">
+            <p id="kpiTotal" class="font-pixel text-2xl font-bold text-astraeon-text">4,695</p>
+            <span id="kpiTotalStacks" class="text-[11px] font-semibold text-astraeon-berry bg-astraeon-petal border border-astraeon-border px-2 py-0.5 rounded-sm">
+              73 st + 23
+            </span>
+          </div>
+          <p class="text-xs text-astraeon-mauve mt-2">78 materiales únicos</p>
+        </div>
+
+        <div class="voxel-card bg-white rounded-xl p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-astraeon-mauve">Total Agregado</p>
+          <div class="mt-2 flex items-baseline justify-between gap-2">
+            <p id="kpiAdded" class="font-pixel text-2xl font-bold text-astraeon-berry">0</p>
+            <span id="kpiAddedStacks" class="text-[11px] font-semibold text-astraeon-berry bg-astraeon-petal border border-astraeon-border px-2 py-0.5 rounded-sm">
+              0 u
+            </span>
+          </div>
+          <p id="kpiCompletedCount" class="text-xs text-astraeon-mauve mt-2">0 de 78 completados</p>
+        </div>
+
+        <div class="voxel-card bg-white rounded-xl p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-astraeon-mauve">Total Faltante</p>
+          <div class="mt-2 flex items-baseline justify-between gap-2">
+            <p id="kpiRemaining" class="font-pixel text-2xl font-bold text-astraeon-text">4,695</p>
+            <span id="kpiRemainingStacks" class="text-[11px] font-semibold text-astraeon-mauve bg-astraeon-bg border border-astraeon-border px-2 py-0.5 rounded-sm">
+              73 st + 23
+            </span>
+          </div>
+          <p class="text-xs text-astraeon-mauve mt-2">Por recolectar</p>
+        </div>
+
+        <div class="voxel-card bg-white rounded-xl p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-astraeon-mauve">Cofres Dobles Est.</p>
+          <div class="mt-2 flex items-baseline justify-between gap-2">
+            <p id="kpiChests" class="font-pixel text-2xl font-bold text-astraeon-text">1.4</p>
+            <span class="text-[11px] font-semibold text-astraeon-mauve bg-astraeon-bg border border-astraeon-border px-2 py-0.5 rounded-sm">
+              54 slots c/u
+            </span>
+          </div>
+          <p class="text-xs text-astraeon-mauve mt-2">74 stacks requeridos</p>
+        </div>
+      </div>
+
+      <!-- Tarjetas de Resumen por Categoría -->
+      <div class="voxel-card bg-white rounded-xl p-5 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-pixel text-sm sm:text-base font-bold text-astraeon-text">Distribución por Categoría</h3>
+          <span class="text-xs text-astraeon-mauve">Haz clic en cualquier categoría para ir a sus materiales</span>
+        </div>
+        <div id="categorySummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: CONTROLES DE INVENTARIO (Visibles en Inventario y Por Categoría) -->
+    <section id="section-controls" class="voxel-card bg-white rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+        <!-- Buscador -->
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-astraeon-mauve absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Buscar bloque o material..."
+            class="w-full pl-10 pr-4 py-2 text-sm rounded-md border-2 border-astraeon-border bg-astraeon-bg text-astraeon-text placeholder-astraeon-mauve focus:outline-none focus:border-astraeon-berry transition"
+          />
+        </div>
+
+        <!-- Filtro de Estado -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-astraeon-mauve">Estado:</span>
+          <select id="statusFilter" class="text-sm rounded-md border-2 border-astraeon-border bg-white px-3 py-1.5 text-astraeon-text focus:outline-none focus:border-astraeon-berry">
+            <option value="Todos">Todos</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="En proceso">En proceso</option>
+            <option value="Completado">Completado</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pestañas de Categoría -->
+      <div id="categoryTabs" class="flex flex-wrap gap-2 pt-3 border-t-2 border-astraeon-petal">
+        <!-- Generado dinámicamente por JS -->
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: LISTA DE INVENTARIO -->
+    <section id="inventoryContainer" class="space-y-6">
+      <!-- Generado dinámicamente por JS -->
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-astraeon-mauve border-t-2 border-astraeon-border/50 mt-8">
+    <strong class="font-pixel text-astraeon-text">Base Clan Astraeon</strong> · Guardado automático en este navegador. Usa <strong>Exportar JSON</strong> e <strong>Importar JSON</strong> para compartir el avance con tu equipo.
+  </footer>
+
+  <!-- Notificación Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-md bg-astraeon-text text-white text-xs font-semibold border-2 border-astraeon-berry shadow-lg">
+    Mensaje
+  </div>
+
+  <script>
+    // ==============================
+    // 1. DATOS Y CONSTANTES
+    // ==============================
+    const STORAGE_KEY = "astraeon_minecraft_inventory_v1";
+
+    const CATEGORIES = [
+      "Piedra y Minerales",
+      "Madera",
+      "Naturaleza y Plantas",
+      "Decoración y Otros",
+      "Tierra y Arena",
+      "Cristal y Terracota"
+    ];
+
+    const INITIAL_MATERIALS = [
+      { id: 1, name: "Losa de pizarra profunda", total: 481, category: "Piedra y Minerales" },
+      { id: 2, name: "Losa de acacia", total: 437, category: "Madera" },
+      { id: 3, name: "Piedra", total: 402, category: "Piedra y Minerales" },
+      { id: 4, name: "Arena", total: 362, category: "Tierra y Arena" },
+      { id: 5, name: "Puerta de cerca de acacia", total: 289, category: "Madera" },
+      { id: 6, name: "Hormigón blanco", total: 273, category: "Decoración y Otros" },
+      { id: 7, name: "Cerca de acacia", total: 263, category: "Madera" },
+      { id: 8, name: "Hojas de la selva", total: 219, category: "Naturaleza y Plantas" },
+      { id: 9, name: "Tronco de roble oscuro decapado", total: 183, category: "Madera" },
+      { id: 10, name: "Tablones de abeto", total: 151, category: "Madera" },
+      { id: 11, name: "Diorita pulida", total: 132, category: "Piedra y Minerales" },
+      { id: 12, name: "Escaleras de piedra", total: 132, category: "Piedra y Minerales" },
+      { id: 13, name: "Tablones de acacia", total: 108, category: "Madera" },
+      { id: 14, name: "Escaleras de adoquín", total: 101, category: "Piedra y Minerales" },
+      { id: 15, name: "Vidrieras rosas", total: 99, category: "Cristal y Terracota" },
+      { id: 16, name: "Lana rosa", total: 87, category: "Decoración y Otros" },
+      { id: 17, name: "Escaleras de ladrillo de piedra", total: 71, category: "Piedra y Minerales" },
+      { id: 18, name: "Farol", total: 66, category: "Decoración y Otros" },
+      { id: 19, name: "Hierba", total: 58, category: "Naturaleza y Plantas" },
+      { id: 20, name: "Madera de roble oscuro", total: 53, category: "Madera" },
+      { id: 21, name: "Tierra gruesa", total: 42, category: "Tierra y Arena" },
+      { id: 22, name: "Hierba marina", total: 41, category: "Naturaleza y Plantas" },
+      { id: 23, name: "Terracota rosa vidriada", total: 40, category: "Cristal y Terracota" },
+      { id: 24, name: "Vidrio blanco", total: 40, category: "Cristal y Terracota" },
+      { id: 25, name: "Valla de roble oscuro", total: 37, category: "Madera" },
+      { id: 26, name: "Andesita pulida", total: 37, category: "Piedra y Minerales" },
+      { id: 27, name: "Trampa de roble", total: 36, category: "Madera" },
+      { id: 28, name: "Basalto pulido", total: 34, category: "Piedra y Minerales" },
+      { id: 29, name: "Lila", total: 27, category: "Naturaleza y Plantas" },
+      { id: 30, name: "Adoquín", total: 26, category: "Piedra y Minerales" },
+      { id: 31, name: "Podzol", total: 26, category: "Tierra y Arena" },
+      { id: 32, name: "Valla de abeto", total: 25, category: "Madera" },
+      { id: 33, name: "Losa de ladrillo de piedra negra pulida", total: 24, category: "Piedra y Minerales" },
+      { id: 34, name: "Escaleras de acacia", total: 21, category: "Madera" },
+      { id: 35, name: "Losa de roble oscuro", total: 21, category: "Madera" },
+      { id: 36, name: "Panel de vidriera rosa", total: 21, category: "Cristal y Terracota" },
+      { id: 37, name: "Trampa de acacia", total: 19, category: "Madera" },
+      { id: 38, name: "Andesita", total: 15, category: "Piedra y Minerales" },
+      { id: 39, name: "Ladrillos de piedra", total: 15, category: "Piedra y Minerales" },
+      { id: 40, name: "Botón de roble oscuro", total: 14, category: "Madera" },
+      { id: 41, name: "Escaleras de roble oscuro", total: 14, category: "Madera" },
+      { id: 42, name: "Losa de adoquín", total: 13, category: "Piedra y Minerales" },
+      { id: 43, name: "Tierra enraizada", total: 13, category: "Tierra y Arena" },
+      { id: 44, name: "Trampa de la jungla", total: 10, category: "Madera" },
+      { id: 45, name: "Tronco de roble oscuro", total: 9, category: "Madera" },
+      { id: 46, name: "Nenúfar", total: 9, category: "Naturaleza y Plantas" },
+      { id: 47, name: "Terracota roja", total: 9, category: "Cristal y Terracota" },
+      { id: 48, name: "Rosa (Rosal)", total: 9, category: "Naturaleza y Plantas" },
+      { id: 49, name: "Losa de piedra", total: 7, category: "Piedra y Minerales" },
+      { id: 50, name: "Tulipán rosa", total: 6, category: "Naturaleza y Plantas" },
+      { id: 51, name: "Escaleras de ladrillo de piedra negra pulida", total: 6, category: "Piedra y Minerales" },
+      { id: 52, name: "Azul celeste", total: 5, category: "Naturaleza y Plantas" },
+      { id: 53, name: "Losa de arenisca roja lisa", total: 5, category: "Tierra y Arena" },
+      { id: 54, name: "Tulipán blanco", total: 5, category: "Naturaleza y Plantas" },
+      { id: 55, name: "Botón de piedra negra pulida", total: 4, category: "Piedra y Minerales" },
+      { id: 56, name: "Allium", total: 3, category: "Naturaleza y Plantas" },
+      { id: 57, name: "Maceta", total: 3, category: "Decoración y Otros" },
+      { id: 58, name: "Margarita", total: 3, category: "Naturaleza y Plantas" },
+      { id: 59, name: "Puerta torcida", total: 3, category: "Madera" },
+      { id: 60, name: "Trampa torcida", total: 3, category: "Madera" },
+      { id: 61, name: "Losa de andesita", total: 2, category: "Piedra y Minerales" },
+      { id: 62, name: "Muro de andesita", total: 2, category: "Piedra y Minerales" },
+      { id: 63, name: "Bambú", total: 2, category: "Naturaleza y Plantas" },
+      { id: 64, name: "Tablones de roble oscuro", total: 2, category: "Madera" },
+      { id: 65, name: "Helecho grande", total: 2, category: "Naturaleza y Plantas" },
+      { id: 66, name: "Tulipán naranja", total: 2, category: "Naturaleza y Plantas" },
+      { id: 67, name: "Tulipán rojo", total: 2, category: "Naturaleza y Plantas" },
+      { id: 68, name: "Arenisca roja lisa", total: 2, category: "Tierra y Arena" },
+      { id: 69, name: "Muro de ladrillo de piedra", total: 2, category: "Piedra y Minerales" },
+      { id: 70, name: "Cuerda", total: 2, category: "Decoración y Otros" },
+      { id: 71, name: "Escaleras de andesita", total: 1, category: "Piedra y Minerales" },
+      { id: 72, name: "Orquídea azul", total: 1, category: "Naturaleza y Plantas" },
+      { id: 73, name: "Arbusto seco", total: 1, category: "Naturaleza y Plantas" },
+      { id: 74, name: "Azalea en flor", total: 1, category: "Naturaleza y Plantas" },
+      { id: 75, name: "Hojas de azalea en flor", total: 1, category: "Naturaleza y Plantas" },
+      { id: 76, name: "Lirio de los valles", total: 1, category: "Naturaleza y Plantas" },
+      { id: 77, name: "Trampilla de abeto", total: 1, category: "Madera" },
+      { id: 78, name: "Losa de ladrillo de piedra", total: 1, category: "Piedra y Minerales" }
+    ];
+
+    // ==============================
+    // 2. MINIATURAS OFICIALES DE MINECRAFT WIKI (+ FALLBACK SVG)
+    // ==============================
+    const WIKI_ICON_MAP = {
+      1: "Cobbled_Deepslate_Slab",
+      2: "Acacia_Slab",
+      3: "Stone",
+      4: "Sand",
+      5: "Acacia_Fence_Gate",
+      6: "White_Concrete",
+      7: "Acacia_Fence",
+      8: "Jungle_Leaves",
+      9: "Stripped_Dark_Oak_Log",
+      10: "Spruce_Planks",
+      11: "Polished_Diorite",
+      12: "Stone_Stairs",
+      13: "Acacia_Planks",
+      14: "Cobblestone_Stairs",
+      15: "Pink_Stained_Glass",
+      16: "Pink_Wool",
+      17: "Stone_Brick_Stairs",
+      18: "Lantern",
+      19: "Short_Grass",
+      20: "Dark_Oak_Wood",
+      21: "Coarse_Dirt",
+      22: "Seagrass",
+      23: "Pink_Glazed_Terracotta",
+      24: "White_Stained_Glass",
+      25: "Dark_Oak_Fence",
+      26: "Polished_Andesite",
+      27: "Oak_Trapdoor",
+      28: "Polished_Basalt",
+      29: "Lilac",
+      30: "Cobblestone",
+      31: "Podzol",
+      32: "Spruce_Fence",
+      33: "Polished_Blackstone_Brick_Slab",
+      34: "Acacia_Stairs",
+      35: "Dark_Oak_Slab",
+      36: "Pink_Stained_Glass_Pane",
+      37: "Acacia_Trapdoor",
+      38: "Andesite",
+      39: "Stone_Bricks",
+      40: "Dark_Oak_Button",
+      41: "Dark_Oak_Stairs",
+      42: "Cobblestone_Slab",
+      43: "Rooted_Dirt",
+      44: "Jungle_Trapdoor",
+      45: "Dark_Oak_Log",
+      46: "Lily_Pad",
+      47: "Red_Terracotta",
+      48: "Rose_Bush",
+      49: "Stone_Slab",
+      50: "Pink_Tulip",
+      51: "Polished_Blackstone_Brick_Stairs",
+      52: "Azure_Bluet",
+      53: "Smooth_Red_Sandstone_Slab",
+      54: "White_Tulip",
+      55: "Polished_Blackstone_Button",
+      56: "Allium",
+      57: "Flower_Pot",
+      58: "Oxeye_Daisy",
+      59: "Warped_Door",
+      60: "Warped_Trapdoor",
+      61: "Andesite_Slab",
+      62: "Andesite_Wall",
+      63: "Bamboo",
+      64: "Dark_Oak_Planks",
+      65: "Large_Fern",
+      66: "Orange_Tulip",
+      67: "Red_Tulip",
+      68: "Smooth_Red_Sandstone",
+      69: "Stone_Brick_Wall",
+      70: "String",
+      71: "Andesite_Stairs",
+      72: "Blue_Orchid",
+      73: "Dead_Bush",
+      74: "Flowering_Azalea",
+      75: "Flowering_Azalea_Leaves",
+      76: "Lily_of_the_Valley",
+      77: "Spruce_Trapdoor",
+      78: "Stone_Brick_Slab"
+    };
+
+    function getMaterialColors(name) {
+      const n = name.toLowerCase();
+      if (n.includes("pizarra profunda")) return { main: "#4A4B50", dark: "#323338", light: "#64666E", shape: "slab" };
+      if (n.includes("piedra negra")) return { main: "#2E2A33", dark: "#1B181E", light: "#433D4A", shape: n.includes("losa") ? "slab" : n.includes("escalera") ? "stairs" : n.includes("botón") ? "button" : "brick" };
+      if (n.includes("diorita")) return { main: "#E2E2E2", dark: "#B0B0B0", light: "#F5F5F5", shape: "polished" };
+      if (n.includes("andesita")) return { main: "#8A8B8E", dark: "#68696C", light: "#A7A8AB", shape: n.includes("losa") ? "slab" : n.includes("escalera") ? "stairs" : n.includes("muro") ? "wall" : "block" };
+      if (n.includes("basalto")) return { main: "#545258", dark: "#38363B", light: "#6E6C73", shape: "polished" };
+      if (n.includes("adoquín")) return { main: "#7B7B7B", dark: "#535353", light: "#9E9E9E", shape: n.includes("losa") ? "slab" : n.includes("escalera") ? "stairs" : "cobble" };
+      if (n.includes("ladrillo de piedra")) return { main: "#7E7E7E", dark: "#585858", light: "#9B9B9B", shape: n.includes("losa") ? "slab" : n.includes("escalera") ? "stairs" : n.includes("muro") ? "wall" : "brick" };
+      if (n.includes("piedra")) return { main: "#8C8C8C", dark: "#6B6B6B", light: "#A8A8A8", shape: n.includes("losa") ? "slab" : n.includes("escalera") ? "stairs" : "block" };
+
+      if (n.includes("acacia")) return { main: "#BA6337", dark: "#8E4623", light: "#D2794B", shape: n.includes("losa") ? "slab" : n.includes("escalera") ? "stairs" : n.includes("puerta de cerca") ? "gate" : n.includes("cerca") ? "fence" : n.includes("trampa") ? "trapdoor" : "plank" };
+      if (n.includes("roble oscuro")) return { main: "#462E19", dark: "#2E1C0E", light: "#5E3F24", shape: n.includes("losa") ? "slab" : n.includes("escalera") ? "stairs" : n.includes("valla") ? "fence" : n.includes("botón") ? "button" : n.includes("tronco") || n.includes("madera") ? "log" : "plank" };
+      if (n.includes("abeto")) return { main: "#735434", dark: "#523B22", light: "#8D6943", shape: n.includes("valla") ? "fence" : n.includes("trampilla") ? "trapdoor" : "plank" };
+      if (n.includes("roble")) return { main: "#A98753", dark: "#7F6338", light: "#C5A36E", shape: n.includes("trampa") ? "trapdoor" : "plank" };
+      if (n.includes("jungla")) return { main: "#A57551", dark: "#7B5437", light: "#BF8E68", shape: n.includes("trampa") ? "trapdoor" : "plank" };
+      if (n.includes("torcida")) return { main: "#2B6863", dark: "#1B4642", light: "#3C8A83", shape: n.includes("puerta") ? "door" : "trapdoor" };
+
+      if (n.includes("vidriera rosa") || n.includes("panel de vidriera rosa")) return { main: "#F279A8", dark: "#D85A8B", light: "#FBCFE8", shape: n.includes("panel") ? "pane" : "glass" };
+      if (n.includes("vidrio blanco")) return { main: "#F3F4F6", dark: "#D1D5DB", light: "#FFFFFF", shape: "glass" };
+      if (n.includes("terracota rosa")) return { main: "#DF6F9A", dark: "#B94E77", light: "#F3A1C0", shape: "glazed" };
+      if (n.includes("terracota roja")) return { main: "#8F3D2E", dark: "#68291D", light: "#AD513F", shape: "block" };
+
+      if (n.includes("hormigón blanco")) return { main: "#E5E7EB", dark: "#D1D5DB", light: "#F9FAFB", shape: "solid" };
+      if (n.includes("lana rosa")) return { main: "#F48FB1", dark: "#E06D94", light: "#FBCFE8", shape: "wool" };
+      if (n.includes("farol")) return { main: "#FBBF24", dark: "#374151", light: "#FEF08A", shape: "lantern" };
+      if (n.includes("maceta")) return { main: "#9C553E", dark: "#733A28", light: "#B86E55", shape: "pot" };
+      if (n.includes("cuerda")) return { main: "#D1D5DB", dark: "#9CA3AF", light: "#F3F4F6", shape: "string" };
+
+      if (n.includes("arena")) return { main: "#E2D5A5", dark: "#C4B481", light: "#EFE6C1", shape: "sand" };
+      if (n.includes("arenisca roja")) return { main: "#BA662F", dark: "#914C20", light: "#D17E46", shape: n.includes("losa") ? "slab" : "solid" };
+      if (n.includes("podzol")) return { main: "#5C4028", dark: "#3E2918", light: "#7C5636", shape: "soil" };
+      if (n.includes("tierra enraizada")) return { main: "#866043", dark: "#63452E", light: "#A37856", shape: "soil" };
+      if (n.includes("tierra gruesa")) return { main: "#78553A", dark: "#573C27", light: "#946B4A", shape: "soil" };
+
+      if (n.includes("hojas de azalea")) return { main: "#5D8A38", dark: "#3D6122", light: "#EC4899", shape: "blossom" };
+      if (n.includes("azalea en flor")) return { main: "#5B8731", dark: "#3D5C1E", light: "#F472B6", shape: "flower" };
+      if (n.includes("hojas")) return { main: "#4D8B2A", dark: "#2F5C17", light: "#6CB043", shape: "leaves" };
+      if (n.includes("nenúfar")) return { main: "#2E7D32", dark: "#1B5E20", light: "#4CAF50", shape: "pad" };
+      if (n.includes("bambú")) return { main: "#689F38", dark: "#4A7724", light: "#8BC34A", shape: "bamboo" };
+      if (n.includes("hierba marina")) return { main: "#388E3C", dark: "#1B5E20", light: "#66BB6A", shape: "grass" };
+      if (n.includes("helecho") || n.includes("hierba")) return { main: "#558B2F", dark: "#33691E", light: "#7CB342", shape: "grass" };
+      if (n.includes("lila")) return { main: "#C084FC", dark: "#9333EA", light: "#E9D5FF", shape: "flower" };
+      if (n.includes("allium")) return { main: "#A855F7", dark: "#7E22CE", light: "#D8B4FE", shape: "flower" };
+      if (n.includes("tulipán rosa")) return { main: "#F472B6", dark: "#DB2777", light: "#FBCFE8", shape: "flower" };
+      if (n.includes("tulipán blanco") || n.includes("margarita") || n.includes("lirio")) return { main: "#F3F4F6", dark: "#D1D5DB", light: "#FACC15", shape: "flower" };
+      if (n.includes("tulipán naranja")) return { main: "#FB923C", dark: "#EA580C", light: "#FED7AA", shape: "flower" };
+      if (n.includes("tulipán rojo") || n.includes("rosa")) return { main: "#EF4444", dark: "#B91C1C", light: "#FCA5A5", shape: "flower" };
+      if (n.includes("orquídea") || n.includes("azul celeste")) return { main: "#38BDF8", dark: "#0284C7", light: "#BAE6FD", shape: "flower" };
+      if (n.includes("arbusto seco")) return { main: "#8B5A2B", dark: "#5C3A1B", light: "#A67340", shape: "bush" };
+
+      return { main: "#D1D5DB", dark: "#9CA3AF", light: "#F3F4F6", shape: "block" };
+    }
+
+    function createBlockSVG(name) {
+      const { main, dark, light, shape } = getMaterialColors(name);
+      let body = "";
+
+      switch (shape) {
+        case "slab":
+          body = `
+            <rect x="0" y="4" width="8" height="4" fill="${main}"/>
+            <rect x="0" y="4" width="8" height="1" fill="${light}"/>
+            <rect x="0" y="7" width="8" height="1" fill="${dark}"/>
+            <rect x="2" y="5" width="2" height="1" fill="${dark}"/>
+            <rect x="5" y="6" width="2" height="1" fill="${light}"/>`;
+          break;
+        case "stairs":
+          body = `
+            <rect x="0" y="4" width="4" height="4" fill="${main}"/>
+            <rect x="4" y="1" width="4" height="7" fill="${main}"/>
+            <rect x="0" y="4" width="4" height="1" fill="${light}"/>
+            <rect x="4" y="1" width="4" height="1" fill="${light}"/>
+            <rect x="0" y="7" width="8" height="1" fill="${dark}"/>`;
+          break;
+        case "fence":
+        case "gate":
+          body = `
+            <rect x="1" y="1" width="2" height="7" fill="${main}"/>
+            <rect x="5" y="1" width="2" height="7" fill="${main}"/>
+            <rect x="0" y="3" width="8" height="1" fill="${light}"/>
+            <rect x="0" y="5" width="8" height="1" fill="${dark}"/>`;
+          break;
+        case "trapdoor":
+          body = `
+            <rect x="1" y="1" width="6" height="6" fill="${main}"/>
+            <rect x="2" y="2" width="4" height="4" fill="${dark}"/>
+            <rect x="3" y="3" width="2" height="2" fill="${light}"/>`;
+          break;
+        case "button":
+          body = `
+            <rect x="2" y="3" width="4" height="2" fill="${main}"/>
+            <rect x="2" y="3" width="4" height="1" fill="${light}"/>`;
+          break;
+        case "wall":
+          body = `
+            <rect x="1" y="2" width="6" height="5" fill="${main}"/>
+            <rect x="1" y="2" width="6" height="1" fill="${light}"/>
+            <rect x="2" y="4" width="2" height="1" fill="${dark}"/>`;
+          break;
+        case "glass":
+        case "pane":
+          body = `
+            <rect x="1" y="1" width="6" height="6" fill="${main}" fill-opacity="0.45"/>
+            <rect x="1" y="1" width="6" height="1" fill="${dark}"/>
+            <rect x="1" y="6" width="6" height="1" fill="${dark}"/>
+            <rect x="1" y="1" width="1" height="6" fill="${dark}"/>
+            <rect x="6" y="1" width="1" height="6" fill="${dark}"/>
+            <rect x="2" y="2" width="2" height="1" fill="${light}"/>`;
+          break;
+        case "lantern":
+          body = `
+            <rect x="3" y="0" width="2" height="2" fill="${dark}"/>
+            <rect x="2" y="2" width="4" height="5" fill="${dark}"/>
+            <rect x="3" y="3" width="2" height="3" fill="${main}"/>
+            <rect x="3" y="3" width="1" height="1" fill="${light}"/>`;
+          break;
+        case "pot":
+          body = `
+            <rect x="2" y="3" width="4" height="4" fill="${main}"/>
+            <rect x="2" y="3" width="4" height="1" fill="${light}"/>
+            <rect x="3" y="2" width="2" height="1" fill="${dark}"/>`;
+          break;
+        case "flower":
+          body = `
+            <rect x="3" y="4" width="1" height="4" fill="#4D8B2A"/>
+            <rect x="4" y="5" width="1" height="2" fill="#2F5C17"/>
+            <rect x="2" y="1" width="3" height="3" fill="${main}"/>
+            <rect x="3" y="2" width="1" height="1" fill="${light}"/>
+            <rect x="2" y="3" width="1" height="1" fill="${dark}"/>`;
+          break;
+        case "grass":
+        case "bamboo":
+        case "bush":
+          body = `
+            <rect x="1" y="4" width="1" height="4" fill="${dark}"/>
+            <rect x="3" y="2" width="2" height="6" fill="${main}"/>
+            <rect x="5" y="3" width="1" height="5" fill="${light}"/>
+            <rect x="2" y="5" width="1" height="3" fill="${main}"/>`;
+          break;
+        case "pad":
+          body = `
+            <rect x="1" y="3" width="6" height="3" fill="${main}"/>
+            <rect x="2" y="2" width="4" height="1" fill="${light}"/>
+            <rect x="4" y="4" width="2" height="1" fill="${dark}"/>`;
+          break;
+        case "leaves":
+        case "blossom":
+          body = `
+            <rect x="0" y="0" width="8" height="8" fill="${main}"/>
+            <rect x="1" y="1" width="2" height="2" fill="${dark}"/>
+            <rect x="5" y="1" width="2" height="2" fill="${light}"/>
+            <rect x="2" y="4" width="2" height="2" fill="${light}"/>
+            <rect x="5" y="5" width="2" height="2" fill="${dark}"/>`;
+          break;
+        case "brick":
+          body = `
+            <rect x="0" y="0" width="8" height="8" fill="${main}"/>
+            <rect x="0" y="3" width="8" height="1" fill="${dark}"/>
+            <rect x="0" y="7" width="8" height="1" fill="${dark}"/>
+            <rect x="3" y="0" width="1" height="3" fill="${dark}"/>
+            <rect x="6" y="4" width="1" height="3" fill="${dark}"/>
+            <rect x="1" y="1" width="2" height="1" fill="${light}"/>`;
+          break;
+        case "plank":
+          body = `
+            <rect x="0" y="0" width="8" height="8" fill="${main}"/>
+            <rect x="0" y="2" width="8" height="1" fill="${dark}"/>
+            <rect x="0" y="5" width="8" height="1" fill="${dark}"/>
+            <rect x="1" y="1" width="3" height="1" fill="${light}"/>
+            <rect x="4" y="3" width="3" height="1" fill="${light}"/>`;
+          break;
+        case "log":
+          body = `
+            <rect x="0" y="0" width="8" height="8" fill="${main}"/>
+            <rect x="1" y="0" width="1" height="8" fill="${dark}"/>
+            <rect x="4" y="0" width="1" height="8" fill="${light}"/>
+            <rect x="6" y="0" width="1" height="8" fill="${dark}"/>`;
+          break;
+        default:
+          body = `
+            <rect x="0" y="0" width="8" height="8" fill="${main}"/>
+            <rect x="0" y="0" width="8" height="1" fill="${light}"/>
+            <rect x="0" y="7" width="8" height="1" fill="${dark}"/>
+            <rect x="1" y="2" width="2" height="2" fill="${light}"/>
+            <rect x="5" y="4" width="2" height="2" fill="${dark}"/>`;
+      }
+
+      return `<svg class="w-7 h-7 pixel-art" viewBox="0 0 8 8" fill="none" aria-hidden="true">${body}</svg>`;
+    }
+
+    function createMaterialThumbnail(item) {
+      const wikiName = WIKI_ICON_MAP[item.id];
+      const fallbackSVG = createBlockSVG(item.name);
+      if (!wikiName) return fallbackSVG;
+      const url = `https://minecraft.wiki/images/Invicon_${wikiName}.png`;
+      return `
+        <img
+          src="${url}"
+          alt="${item.name}"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          class="w-8 h-8 object-contain pixel-art"
+          onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='block';"
+        />
+        <span style="display:none">${fallbackSVG}</span>
+      `;
+    }
+
+    // ==============================
+    // 3. ESTADO DE LA APLICACIÓN
+    // ==============================
+    let state = {
+      progress: {},
+      activeSection: "resumen", // 'resumen' | 'inventario' | 'categorias'
+      activeCategory: "Todas",
+      statusFilter: "Todos",
+      searchQuery: "",
+      lastUpdated: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.progress === "object") {
+            state.progress = parsed.progress;
+            state.lastUpdated = parsed.lastUpdated || null;
+          }
+        }
+      } catch (e) {
+        console.warn("No se pudo leer el almacenamiento local:", e);
+      }
+    }
+
+    function saveState() {
+      state.lastUpdated = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          progress: state.progress,
+          lastUpdated: state.lastUpdated
+        }));
+      } catch (e) {
+        console.warn("No se pudo guardar en el almacenamiento local:", e);
+      }
+    }
+
+    // ==============================
+    // 4. UTILIDADES
+    // ==============================
+    function formatStacks(amount) {
+      if (amount <= 0) return "0 u";
+      const stacks = Math.floor(amount / 64);
+      const rem = amount % 64;
+      if (stacks === 0) return `${rem} u`;
+      if (rem === 0) return `${stacks} st`;
+      return `${stacks} st + ${rem}`;
+    }
+
+    function getStatus(added, total) {
+      if (added <= 0) return "Pendiente";
+      if (added >= total) return "Completado";
+      return "En proceso";
+    }
+
+    function getStatusBadgeClasses(status) {
+      if (status === "Completado") return "bg-emerald-50 text-emerald-700 border-emerald-300";
+      if (status === "En proceso") return "bg-astraeon-petal text-astraeon-berry border-astraeon-border";
+      return "bg-astraeon-bg text-astraeon-mauve border-astraeon-border";
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2400);
+    }
+
+    function updateMaterialAmount(id, newValue) {
+      const num = Math.max(0, Math.floor(Number(newValue) || 0));
+      state.progress[id] = num;
+      saveState();
+      renderAll();
+    }
+
+    function adjustMaterialAmount(id, delta) {
+      const current = state.progress[id] || 0;
+      const next = Math.max(0, current + delta);
+      state.progress[id] = next;
+      saveState();
+      renderAll();
+    }
+
+    // ==============================
+    // 5. RENDERIZADO
+    // ==============================
+    function updateSectionVisibility() {
+      const resumenSec = document.getElementById("section-resumen");
+      const controlsSec = document.getElementById("section-controls");
+      const invSec = document.getElementById("inventoryContainer");
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.dataset.section === state.activeSection;
+        if (active) {
+          btn.className = "nav-tab px-3.5 py-2 text-xs font-semibold rounded-md voxel-btn-primary bg-astraeon-berry text-white";
+        } else {
+          btn.className = "nav-tab px-3.5 py-2 text-xs font-semibold rounded-md voxel-btn bg-white text-astraeon-text hover:bg-astraeon-petal";
+        }
+      });
+
+      if (state.activeSection === "resumen") {
+        resumenSec.classList.remove("hidden");
+        controlsSec.classList.add("hidden");
+        invSec.classList.add("hidden");
+      } else {
+        resumenSec.classList.add("hidden");
+        controlsSec.classList.remove("hidden");
+        invSec.classList.remove("hidden");
+      }
+    }
+
+    function renderKPIs() {
+      let totalReq = 0;
+      let totalAdded = 0;
+      let completedCount = 0;
+
+      INITIAL_MATERIALS.forEach(item => {
+        const added = state.progress[item.id] || 0;
+        totalReq += item.total;
+        totalAdded += Math.min(added, item.total);
+        if (added >= item.total) completedCount++;
+      });
+
+      const totalRemaining = Math.max(0, totalReq - totalAdded);
+      const percent = totalReq > 0 ? (totalAdded / totalReq) * 100 : 0;
+
+      document.getElementById("kpiTotal").textContent = totalReq.toLocaleString("es-ES");
+      document.getElementById("kpiTotalStacks").textContent = formatStacks(totalReq);
+      document.getElementById("kpiAdded").textContent = totalAdded.toLocaleString("es-ES");
+      document.getElementById("kpiAddedStacks").textContent = formatStacks(totalAdded);
+      document.getElementById("kpiRemaining").textContent = totalRemaining.toLocaleString("es-ES");
+      document.getElementById("kpiRemainingStacks").textContent = formatStacks(totalRemaining);
+      document.getElementById("kpiCompletedCount").textContent = `${completedCount} de ${INITIAL_MATERIALS.length} completados`;
+      document.getElementById("kpiChests").textContent = (Math.ceil(totalReq / 64) / 54).toFixed(1);
+
+      document.getElementById("heroPercent").textContent = `${percent.toFixed(1)}%`;
+      document.getElementById("heroProgressBar").style.width = `${Math.min(100, percent)}%`;
+      document.getElementById("heroAddedLabel").textContent = `${totalAdded.toLocaleString("es-ES")} / ${totalReq.toLocaleString("es-ES")} bloques`;
+      document.getElementById("lastUpdated").textContent = state.lastUpdated ? `Act: ${state.lastUpdated}` : "Sin cambios";
+    }
+
+    function renderCategorySummaryGrid() {
+      const grid = document.getElementById("categorySummaryGrid");
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const items = INITIAL_MATERIALS.filter(m => m.category === cat);
+        const total = items.reduce((s, i) => s + i.total, 0);
+        const added = items.reduce((s, i) => s + Math.min(state.progress[i.id] || 0, i.total), 0);
+        const pct = total > 0 ? (added / total) * 100 : 0;
+        const sampleIcon = createMaterialThumbnail(items[0]);
+
+        return `
+          <button type="button" data-jump-cat="${cat}" class="text-left p-4 rounded-lg border-2 border-astraeon-border bg-astraeon-bg/50 hover:bg-astraeon-petal/60 transition flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              <div class="mc-slot rounded-sm">${sampleIcon}</div>
+              <div>
+                <div class="font-bold text-sm text-astraeon-text">${cat}</div>
+                <div class="text-xs text-astraeon-mauve">${items.length} materiales · ${formatStacks(total)}</div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="text-astraeon-mauve">${added} / ${total} bloques</span>
+                <span class="font-pixel font-bold text-astraeon-berry">${pct.toFixed(0)}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-white border border-astraeon-border rounded-sm overflow-hidden">
+                <div class="h-full bg-astraeon-berry" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("button[data-jump-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeCategory = btn.dataset.jumpCat;
+          state.activeSection = "categorias";
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById("categoryTabs");
+      const allTabs = ["Todas", ...CATEGORIES];
+
+      container.innerHTML = allTabs.map(cat => {
+        const isActive = state.activeCategory === cat;
+        const count = cat === "Todas"
+          ? INITIAL_MATERIALS.length
+          : INITIAL_MATERIALS.filter(m => m.category === cat).length;
+
+        const classes = isActive
+          ? "bg-astraeon-berry text-white border-astraeon-berryDark"
+          : "bg-astraeon-bg text-astraeon-text border-astraeon-border hover:bg-astraeon-petal";
+
+        return `
+          <button type="button" data-category="${cat}" class="cat-tab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border-2 transition ${classes}">
+            <span>${cat}</span>
+            <span class="px-1.5 py-0.5 rounded-sm text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-white text-astraeon-mauve'}">${count}</span>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".cat-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeCategory = btn.dataset.category;
+          renderAll();
+        });
+      });
+    }
+
+    function getFilteredMaterials() {
+      const query = state.searchQuery.trim().toLowerCase();
+      return INITIAL_MATERIALS.filter(item => {
+        const matchesCat = state.activeCategory === "Todas" || item.category === state.activeCategory;
+        const matchesSearch = item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+        const added = state.progress[item.id] || 0;
+        const status = getStatus(added, item.total);
+        const matchesStatus = state.statusFilter === "Todos" || status === state.statusFilter;
+        return matchesCat && matchesSearch && matchesStatus;
+      });
+    }
+
+    function buildTableRowsHTML(items) {
+      return items.map(item => {
+        const added = state.progress[item.id] || 0;
+        const remaining = Math.max(0, item.total - added);
+        const status = getStatus(added, item.total);
+        const badgeClass = getStatusBadgeClasses(status);
+        const rowPct = Math.min(100, Math.round((added / item.total) * 100));
+
+        return `
+          <tr class="hover:bg-astraeon-petal/35 transition border-b border-astraeon-petal last:border-b-0">
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-3">
+                <div class="mc-slot rounded-sm">${createMaterialThumbnail(item)}</div>
+                <div>
+                  <div class="font-semibold text-sm text-astraeon-text">${item.name}</div>
+                  <div class="text-[11px] text-astraeon-mauve">${item.category}</div>
+                  <div class="w-28 h-1.5 bg-astraeon-petal border border-astraeon-border/60 rounded-sm overflow-hidden mt-1">
+                    <div class="h-full ${status === 'Completado' ? 'bg-emerald-500' : 'bg-astraeon-berry'}" style="width: ${rowPct}%"></div>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap text-right">
+              <div class="font-pixel text-xs font-bold text-astraeon-text">${item.total}</div>
+              <div class="text-[11px] text-astraeon-mauve">${formatStacks(item.total)}</div>
+            </td>
+            <td class="py-3 px-4">
+              <div class="flex flex-wrap items-center justify-center gap-1.5">
+                <button type="button" data-action="add" data-id="${item.id}" data-delta="-1" class="voxel-btn px-2 py-1 text-xs font-semibold rounded-sm bg-white text-astraeon-mauve hover:bg-astraeon-petal hover:text-astraeon-text">-1</button>
+                <input
+                  type="number"
+                  min="0"
+                  data-action="input"
+                  data-id="${item.id}"
+                  value="${added}"
+                  class="w-16 px-2 py-1 text-center text-sm font-semibold text-astraeon-text border-2 border-astraeon-border rounded-sm bg-white focus:outline-none focus:border-astraeon-berry"
+                  aria-label="Cantidad agregada de ${item.name}"
+                />
+                <button type="button" data-action="add" data-id="${item.id}" data-delta="1" class="voxel-btn px-2 py-1 text-xs font-semibold rounded-sm bg-white text-astraeon-text hover:bg-astraeon-petal">+1</button>
+                <button type="button" data-action="add" data-id="${item.id}" data-delta="16" class="voxel-btn px-2 py-1 text-xs font-semibold rounded-sm bg-astraeon-petal text-astraeon-berry hover:bg-astraeon-quartz">+16</button>
+                <button type="button" data-action="add" data-id="${item.id}" data-delta="64" class="voxel-btn-primary px-2 py-1 text-xs font-semibold rounded-sm bg-astraeon-berry text-white hover:bg-astraeon-berryDark">+64</button>
+              </div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap text-right">
+              <div class="font-pixel text-xs font-bold text-astraeon-berry">${added}</div>
+              <div class="text-[11px] text-astraeon-mauve">${formatStacks(added)}</div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap text-right">
+              <div class="font-pixel text-xs font-bold ${remaining === 0 ? 'text-emerald-600' : 'text-astraeon-text'}">${remaining}</div>
+              <div class="text-[11px] text-astraeon-mauve">${formatStacks(remaining)}</div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap text-center">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-sm text-[11px] font-semibold border ${badgeClass}">
+                ${status}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderTableSection(title, items) {
+      const catTotal = items.reduce((s, i) => s + i.total, 0);
+      const catAdded = items.reduce((s, i) => s + Math.min(state.progress[i.id] || 0, i.total), 0);
+      const catPct = catTotal > 0 ? Math.round((catAdded / catTotal) * 100) : 0;
+
+      return `
+        <div class="voxel-card bg-white rounded-xl overflow-hidden">
+          <div class="px-5 py-3 bg-astraeon-petal/80 border-b-2 border-astraeon-border flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <h2 class="font-pixel text-sm font-bold text-astraeon-text">${title}</h2>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-sm bg-white text-astraeon-mauve border border-astraeon-border">${items.length} ítems</span>
+            </div>
+            <div class="flex items-center gap-3 text-xs text-astraeon-mauve">
+              <span>Avance: <strong class="text-astraeon-berry">${catAdded}</strong> / ${catTotal}</span>
+              <span class="font-pixel font-bold text-astraeon-berry">${catPct}%</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-astraeon-bg border-b-2 border-astraeon-border text-[11px] font-semibold uppercase tracking-wider text-astraeon-mauve">
+                  <th class="py-2.5 px-4 min-w-[240px]">Material</th>
+                  <th class="py-2.5 px-4 text-right">Meta</th>
+                  <th class="py-2.5 px-4 text-center min-w-[270px]">Agregar / Restar</th>
+                  <th class="py-2.5 px-4 text-right">Agregado</th>
+                  <th class="py-2.5 px-4 text-right">Faltante</th>
+                  <th class="py-2.5 px-4 text-center">Estado</th>
+                </tr>
+              </thead>
+              <tbody>${buildTableRowsHTML(items)}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInventory() {
+      const container = document.getElementById("inventoryContainer");
+      const filtered = getFilteredMaterials();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="voxel-card bg-white rounded-xl p-10 text-center">
+            <p class="font-pixel text-sm font-bold text-astraeon-text">Sin resultados</p>
+            <p class="text-xs text-astraeon-mauve mt-1">Ajusta la búsqueda o los filtros para ver materiales.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.activeSection === "categorias") {
+        container.innerHTML = CATEGORIES.map(cat => {
+          const items = filtered.filter(i => i.category === cat);
+          return items.length ? renderTableSection(cat, items) : "";
+        }).join("");
+      } else {
+        container.innerHTML = renderTableSection("Inventario Completo", filtered);
+      }
+
+      container.querySelectorAll('button[data-action="add"]').forEach(btn => {
+        btn.addEventListener("click", () => {
+          adjustMaterialAmount(Number(btn.dataset.id), Number(btn.dataset.delta));
+        });
+      });
+
+      container.querySelectorAll('input[data-action="input"]').forEach(input => {
+        input.addEventListener("change", () => {
+          updateMaterialAmount(Number(input.dataset.id), input.value);
+        });
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") input.blur();
+        });
+      });
+    }
+
+    function renderAll() {
+      updateSectionVisibility();
+      renderKPIs();
+      renderCategorySummaryGrid();
+      renderCategoryTabs();
+      renderInventory();
+    }
+
+    // ==============================
+    // 6. EXPORTAR / IMPORTAR
+    // ==============================
+    function exportJSON() {
+      const payload = {
+        clan: "Base Clan Astraeon",
+        exportedAt: new Date().toISOString(),
+        progress: state.progress
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "base_clan_astraeon_progreso.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Progreso exportado en JSON");
+    }
+
+    function exportCSV() {
+      const headers = ["ID", "Material", "Categoria", "Meta", "Meta Stacks", "Agregado", "Faltante", "Estado"];
+      const rows = INITIAL_MATERIALS.map(item => {
+        const added = state.progress[item.id] || 0;
+        const remaining = Math.max(0, item.total - added);
+        const status = getStatus(added, item.total);
+        return [
+          item.id,
+          `"${item.name.replace(/"/g, '""')}"`,
+          `"${item.category}"`,
+          item.total,
+          `"${formatStacks(item.total)}"`,
+          added,
+          remaining,
+          `"${status}"`
+        ].join(",");
+      });
+
+      const blob = new Blob(["\uFEFF" + [headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "base_clan_astraeon_inventario.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Inventario exportado en CSV");
+    }
+
+    function importJSON(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && typeof parsed.progress === "object") {
+            state.progress = parsed.progress;
+            saveState();
+            renderAll();
+            showToast("Progreso importado correctamente");
+          } else {
+            showToast("Archivo JSON inválido");
+          }
+        } catch (err) {
+          showToast("Error al leer el archivo JSON");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==============================
+    // 7. INICIALIZACIÓN
+    // ==============================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderAll();
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeSection = btn.dataset.section;
+          renderAll();
+        });
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderInventory();
+      });
+
+      document.getElementById("statusFilter").addEventListener("change", (e) => {
+        state.statusFilter = e.target.value;
+        renderInventory();
+      });
+
+      document.getElementById("btnExportJSON").addEventListener("click", exportJSON);
+      document.getElementById("btnExportCSV").addEventListener("click", exportCSV);
+
+      document.getElementById("inputImportJSON").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          importJSON(e.target.files[0]);
+          e.target.value = "";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
